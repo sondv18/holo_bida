@@ -95,9 +95,9 @@ export default function TableMap() {
                             </div>
                             <div className="text-sm font-semibold tabular-nums">{fmtVnd(tb.timeAmount + tb.itemsTotal)}</div>
                             <div className="truncate text-xs text-slate-500">
-                              {tb.memberName && `${tb.memberName} · `}
-                              {tb.pending > 0 && t('{n} món chờ', { n: tb.pending })}
-                              {tb.deposit > 0 && ` · ${t('cọc')} ${fmtVnd(tb.deposit)}`}
+                              {[tb.memberName, tb.pending > 0 ? t('{n} món chờ', { n: tb.pending }) : '', tb.deposit > 0 ? `${t('cọc')} ${fmtVnd(tb.deposit)}` : '']
+                                .filter(Boolean)
+                                .join(' · ')}
                             </div>
                           </div>
                         ) : tb.status === 'cleaning' && can('clean.confirm') ? (
