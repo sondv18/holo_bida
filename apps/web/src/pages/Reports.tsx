@@ -37,23 +37,23 @@ export default function Reports() {
       <PageHeader
         title={t('Báo cáo')}
         actions={
-          <>
+          <div data-tour="reports-filter" className="flex flex-wrap items-center gap-2">
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
             <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
             <Button variant="outline" onClick={() => void exportXlsx()} loading={busy}><Download size={16} /> {t('Xuất Excel')}</Button>
-          </>
+          </div>
         }
       />
       {!r ? <Loading /> : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-tour="reports-stats" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t('Tổng thu')} value={fmtVnd(r.revenue.total)} sub={t('{n} hóa đơn', { n: r.revenue.invoices })} />
             <Stat label={t('Tiền giờ')} value={fmtVnd(r.revenue.time)} />
             <Stat label={t('Đồ ăn uống')} value={fmtVnd(r.revenue.items)} sub={`${t('Thuê dụng cụ')}: ${fmtVnd(r.revenue.rental)}`} />
             <Stat label={t('Giảm giá & ưu đãi')} value={fmtVnd(r.revenue.discount + r.revenue.memberDiscount)} sub={r.revenue.adjust ? `${t('Điều chỉnh')}: ${fmtVnd(r.revenue.adjust)}` : undefined} />
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card title={t('Công suất bàn')}>
+            <Card tour="reports-util" title={t('Công suất bàn')}>
               {r.utilization.length === 0 ? <Empty title={t('Chưa có bàn')} /> : (
                 <div className="space-y-2 text-sm">
                   {r.utilization.map((u) => (

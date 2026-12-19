@@ -53,7 +53,7 @@ export default function TableMap() {
     <div className="space-y-5">
       <PageHeader
         title={t('Sơ đồ bàn')}
-        subtitle={<Legend />}
+        subtitle={<span data-tour="map-legend" className="inline-block"><Legend /></span>}
         actions={q.data && <span className="text-sm text-slate-600">{t('{a} đang chơi · {b} trống', { a: count('playing') + count('paused'), b: count('free') })}</span>}
       />
       {!q.data ? (
@@ -64,6 +64,7 @@ export default function TableMap() {
         <>
           {q.data.areas.length > 1 && (
             <Tabs
+              tour="map-areas"
               value={q.data.areas.some((a) => a.id === area) ? area : 'all'}
               onChange={setArea}
               items={[{ id: 'all', label: t('Tất cả') }, ...q.data.areas.map((a) => ({ id: a.id, label: a.name }))]}
@@ -79,7 +80,7 @@ export default function TableMap() {
                     const s = STATUS[tb.status];
                     const playMs = tb.playMs + (tb.runningSince != null ? Math.max(0, now - q.data.serverNow) : 0);
                     return (
-                      <button key={tb.id} onClick={() => click(tb)} className={`flex min-h-32 flex-col rounded-xl border-2 p-3 text-left transition-colors ${s.box}`}>
+                      <button key={tb.id} data-tour={tb.sessionId ? 'map-busy' : tb.status === 'free' ? 'map-free' : 'map-table'} onClick={() => click(tb)} className={`flex min-h-32 flex-col rounded-xl border-2 p-3 text-left transition-colors ${s.box}`}>
                         <div className="flex items-center justify-between gap-1">
                           <span className="font-bold text-slate-800">{tb.name}</span>
                           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${s.dot}`} />

@@ -144,19 +144,19 @@ export default function SessionPage() {
         back={<Button variant="ghost" size="sm" onClick={() => nav('/map')}>← {t('Sơ đồ bàn')}</Button>}
         actions={
           !closed && (
-            <>
+            <div data-tour="session-actions" className="flex flex-wrap items-center gap-2">
               {can('table.manage') && o.timerState !== 'paused' && <Button size="sm" variant="outline" onClick={() => setModal('move')}><ArrowLeftRight size={16} /> {t('Đổi bàn')}</Button>}
               {can('time.adjust') && <Button size="sm" variant="outline" onClick={() => setModal('adjust')}><Clock3 size={16} /> {t('Chỉnh giờ')}</Button>}
               {can('table.manage') && <Button size="sm" variant="outline" onClick={() => setModal('member')}><UserRound size={16} /> {o.member ? o.member.name : t('Hội viên')}</Button>}
               {can('payment.process') && <Button size="sm" variant="outline" onClick={() => setModal('deposit')}><Wallet size={16} /> {t('Thu cọc')}</Button>}
-              {can('payment.process') && <Button size="sm" onClick={() => nav(`/pay/${sessionId}`)}><CreditCard size={16} /> {t('Thanh toán')}</Button>}
-            </>
+              {can('payment.process') && <Button data-tour="session-pay" size="sm" onClick={() => nav(`/pay/${sessionId}`)}><CreditCard size={16} /> {t('Thanh toán')}</Button>}
+            </div>
           )
         }
       />
       {closed && <div className="rounded-lg bg-slate-100 p-3 text-sm text-slate-600">{t('Phiên đã thanh toán và đóng.')}</div>}
 
-      <Card>
+      <Card tour="session-clock">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Badge color={TIMER[o.timerState].color}>{t(TIMER[o.timerState].label)}</Badge>
@@ -216,7 +216,7 @@ export default function SessionPage() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <div className="space-y-3">
+        <div data-tour="session-menu" className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setCat('')} className={`rounded-full px-3 py-1 text-sm ${!cat ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{t('Tất cả')}</button>
             {cats.data.filter((c) => c.active).map((c) => (
@@ -263,7 +263,7 @@ export default function SessionPage() {
               </div>
             </div>
           )}
-          <div className="rounded-xl border border-slate-200 bg-white p-3">
+          <div data-tour="session-items" className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="mb-2 font-semibold text-slate-700">{t('Đồ đã gọi')}</div>
             {o.items.length === 0 ? (
               <Empty title={t('Chưa gọi gì')} />

@@ -7,6 +7,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtNum, fmtVnd } from '../lib/format.ts';
 import { useApp } from '../lib/store.ts';
 import { Card, Empty, Loading, PageHeader } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 
 export default function Dashboard() {
   const me = useApp((s) => s.me)!;
@@ -17,11 +18,12 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <PageHeader title={shop.data?.name ?? 'HOLO Bida'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      <OnboardingChecklist />
       {!d ? (
         <Loading />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-tour="dash-stats" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t('Doanh thu hôm nay')} value={fmtVnd(d.revenueToday)} tone="text-emerald-600" sub={`${t('Giờ')} ${fmtVnd(d.timeRevenueToday)} · ${t('Đồ')} ${fmtVnd(d.itemRevenueToday)}`} />
             <Stat label={t('Bàn đang chơi')} value={`${fmtNum(d.tablesPlaying)} / ${fmtNum(d.tablesTotal)}`} />
             <Stat label={t('Lượt chơi · giờ chơi')} value={fmtNum(d.sessionsToday)} sub={fmtDuration(d.playMsToday, false)} />

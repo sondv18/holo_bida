@@ -10,6 +10,7 @@ import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
 import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs } from '../components/ui.tsx';
+import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 type Tab = 'shop' | 'data' | 'appearance' | 'account';
 
@@ -28,13 +29,16 @@ export default function Settings() {
   return (
     <div>
       <PageHeader title={t('Cài đặt')} />
-      <Tabs value={tab} onChange={setTab} items={items} />
+      <Tabs tour="settings-tabs" value={tab} onChange={setTab} items={items} />
       {tab === 'shop' && <Shop />}
       {tab === 'data' && <DataTab />}
       {tab === 'appearance' && <Appearance />}
       {tab === 'account' && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <Account />
+          <div className="space-y-4">
+            <Account />
+            <OnboardingSettingsCard />
+          </div>
           <Card title={t('Điều khoản sử dụng và miễn trừ trách nhiệm')}>
             <LegalSummary />
           </Card>
@@ -70,12 +74,12 @@ function Shop() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-500">{t('Hiện trên giao diện và hóa đơn in.')}</p>
-        <Button onClick={save} loading={busy} disabled={!dirty}>
+        <Button data-tour="settings-save" onClick={save} loading={busy} disabled={!dirty}>
           {dirty ? t('Lưu thay đổi') : t('Đã lưu')}
         </Button>
       </div>
       <div className="grid items-start gap-4 xl:grid-cols-2">
-        <Card title={t('Thông tin quán')}>
+        <Card tour="settings-shop" title={t('Thông tin quán')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Tên quán')} className="sm:col-span-2">
               <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
@@ -91,7 +95,7 @@ function Shop() {
             </Field>
           </div>
         </Card>
-        <Card title={t('Tài khoản nhận chuyển khoản')}>
+        <Card tour="settings-bank" title={t('Tài khoản nhận chuyển khoản')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Mã BIN ngân hàng')} hint={t('6 chữ số theo chuẩn VietQR.')}>
               <Input value={f.bankBin} onChange={(e) => setF({ ...f, bankBin: e.target.value.replace(/\D/g, '').slice(0, 6) })} />
@@ -104,7 +108,7 @@ function Shop() {
             </Field>
           </div>
         </Card>
-        <Card title={t('Vận hành')}>
+        <Card tour="settings-ops" title={t('Vận hành')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Giờ mở cửa')} hint={t('Dùng tính công suất bàn.')}>
               <Input type="time" value={minToHHMM(f.openMin)} onChange={(e) => setF({ ...f, openMin: hhmmToMin(e.target.value) || 0 })} />
@@ -117,7 +121,7 @@ function Shop() {
             </label>
           </div>
         </Card>
-        <Card title={t('In hóa đơn')}>
+        <Card tour="settings-print" title={t('In hóa đơn')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Khổ giấy máy in nhiệt')}>
               <Select value={f.paperWidth} onChange={(e) => setF({ ...f, paperWidth: e.target.value as '80' | '58' })}>

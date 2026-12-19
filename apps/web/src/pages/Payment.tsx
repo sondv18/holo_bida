@@ -77,7 +77,7 @@ export default function Payment() {
       />
       {b.timerState !== 'stopped' && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t('Đồng hồ vẫn đang chạy; khi xác nhận thu tiền sẽ tự dừng giờ và tính lại theo giờ máy chủ.')}</div>}
       {b.pendingCount > 0 && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">{t('Còn {n} suất chưa mang ra bàn.', { n: b.pendingCount })}</div>}
-      <Card title={t('Tiền giờ · {d}', { d: fmtDuration(b.playMs, false) })}>
+      <Card tour="pay-time" title={t('Tiền giờ · {d}', { d: fmtDuration(b.playMs, false) })}>
         <div className="space-y-1 text-sm">
           {b.timeLines.map((l, i) => (
             <div key={i} className="flex justify-between gap-2 border-b border-slate-100 py-1 last:border-0">
@@ -111,7 +111,7 @@ export default function Payment() {
           </div>
         </Card>
       )}
-      <Card title={t('Thu tiền')}>
+      <Card tour="pay-collect" title={t('Thu tiền')}>
         <div className="space-y-3">
           {b.memberDiscount > 0 && <Row label={t('Ưu đãi hội viên {name}', { name: b.memberName })} value={`−${fmtVnd(b.memberDiscount)}`} />}
           <Row label={t('Tạm tính')} value={fmtVnd(subtotal)} />
@@ -132,7 +132,7 @@ export default function Payment() {
             <span>{t('Còn phải thu')}</span>
             <span className="tabular-nums">{fmtVnd(due)}</span>
           </div>
-          <div className="space-y-2">
+          <div data-tour="pay-split" className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1 text-sm font-medium text-slate-700">
                 <Users size={16} /> {t('Chia tiền nhóm')}
@@ -178,7 +178,7 @@ export default function Payment() {
             </div>
           )}
           {paid < due && <Badge color="amber">{t('Còn thiếu {v}', { v: fmtVnd(due - paid) })}</Badge>}
-          <Button className="w-full" onClick={() => pay.mutate()} loading={pay.isPending} disabled={paid < due || (discount > 0 && discountReason.trim().length < 3)}>
+          <Button data-tour="pay-confirm" className="w-full" onClick={() => pay.mutate()} loading={pay.isPending} disabled={paid < due || (discount > 0 && discountReason.trim().length < 3)}>
             {t('Xác nhận thu {v}', { v: fmtVnd(due) })}
           </Button>
         </div>
