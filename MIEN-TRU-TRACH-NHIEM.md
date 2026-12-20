@@ -33,7 +33,7 @@ Người cài đặt và vận hành Phần mềm (chủ cửa hàng, quản tr�
 
 ## 5. Lưu ý riêng của HOLO Bida
 
-- Phiếu dịch vụ in từ Phần mềm là chứng từ nội bộ, **không phải hóa đơn điện tử** theo quy định về thuế. Bảng tiền công, hoa hồng, sổ quỹ là số liệu tham khảo; chủ quán phải đối chiếu trước khi trả lương, nộp thuế.
+- Hóa đơn in từ Phần mềm là chứng từ nội bộ, **không phải hóa đơn điện tử** theo quy định về thuế. Tiền giờ được tính tự động theo bảng giá và đồng hồ của máy chủ; báo cáo doanh thu, công suất bàn và đối soát ca thu ngân là số liệu tham khảo, chủ quán phải đối chiếu trước khi nộp thuế, trả lương.
 
 ## 6. Dịch vụ của bên thứ ba
 

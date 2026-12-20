@@ -18,4 +18,9 @@ describe('file phát hành', () => {
   it('file giấy phép bên thứ ba ghi tên HOLO Bida', () => {
     expect(read('THIRD_PARTY_LICENSES.txt').split(/\r?\n/)[0]).toMatch(/^HOLO Bida /);
   });
+  it('miễn trừ trách nhiệm nói về quán bida, không còn phiếu / thợ / tiền công của khuôn Salon', () => {
+    const own = read('MIEN-TRU-TRACH-NHIEM.md').split('## 5.')[1]!.split('\n## ')[0]!;
+    expect(own).not.toMatch(/phiếu dịch vụ|thợ|tiền công|hoa hồng|sổ quỹ/i);
+    expect(own).toMatch(/tiền giờ/i);
+  });
 });
