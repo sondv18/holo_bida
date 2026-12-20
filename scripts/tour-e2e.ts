@@ -4,7 +4,10 @@
 //  2) Chạy thật từng tour qua giao diện (trang Hướng dẫn > Xem, bấm Tiếp tới hết) và chụp ảnh từng bước.
 //  3) Hành trình liền mạch: chạy trọn từ đầu (trang Hướng dẫn > Xem toàn bộ), kiểm tra thứ tự màn, nút "Tiếp: <màn> →",
 //     "Trước" quay về màn trước; dừng giữa chừng rồi "Tiếp tục từ chỗ dừng"; bấm ❓ > "Từ màn này đến hết" ở màn giữa.
-// Chạy trên máy tính (1366x800) và điện thoại (390x844). Chỉ đọc, không ghi gì vào dữ liệu.
+//  4) Máy chậm: làm chậm API của từng màn có bước có điều kiện (1,5 giây) rồi bấm ❓ ngay lúc màn đang tải; các bước và tổng
+//     "Bước x/y" phải y như khi dữ liệu đã về (khung data-tour có từ lúc vào màn). Tổng "Bước x/y" không đổi trong một màn.
+// Chạy trên máy tính (1366x800) và điện thoại (390x844), trình duyệt tiếng Việt (--lang=vi-VN, locale vi-VN, giờ Việt Nam).
+// Chỉ đọc, không ghi gì vào dữ liệu.
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   BD_E2E_URL=http://127.0.0.1:47905 BD_E2E_USER=chu BD_E2E_PASS=... \
@@ -14,7 +17,7 @@
 // để quán trống vẫn đi qua được) phải hiện thật, còn lời nhắc "Chưa có bàn nào đang chơi" thì không được hiện.
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, segmentForRoute, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -42,8 +45,8 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.BD_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -185,21 +188,26 @@ const isNextScreen = (t: string) => /^(Tiếp|Next): .+ →$/.test(t);
 async function driveJourney(page: Page, label: string, tag: string, expected: string[], total = expected.length): Promise<string[]> {
   const visited: string[] = [];
   let shot = 0;
+  let screenTotal = '';
   for (let n = 0; n < 80; n++) {
     const p = await readPop(page);
     if (!p) {
       errors.push(`[${label}] ${tag}: popover biến mất giữa chừng (sau ${visited.join(' → ')})`);
       return visited;
     }
+    const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
     if (visited.at(-1) !== p.tour) {
       visited.push(p.tour);
+      screenTotal = m?.[2] ?? '';
       // số màn đánh theo cả hành trình (chạy từ màn giữa vẫn là "Màn 4/6")
       const want = `${total - expected.length + visited.length}/${total}`;
       if (p.screen !== want) errors.push(`[${label}] ${tag}: data-tour-screen="${p.screen}", mong "${want}"`);
       if (!/(Màn|Screen) \d+\/\d+ · (Bước|Step) 1\//.test(p.progress)) errors.push(`[${label}] ${tag}: bước đầu màn ${p.tour} có bộ đếm "${p.progress}"`);
       if (SHOTS && shot < 40) await page.screenshot({ path: path.join(SHOTS, `${label}-${tag}-${String(++shot).padStart(2, '0')}-${p.tour}-dau.png`) });
+    } else if (m && m[2] !== screenTotal) {
+      errors.push(`[${label}] ${tag}: tổng bước màn ${p.tour} đổi giữa chừng ${screenTotal} → ${m[2]} (${p.step})`);
+      screenTotal = m[2]!;
     }
-    const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
     if (m && Number(m[1]) > Number(m[2])) errors.push(`[${label}] ${tag}: bộ đếm sai "${p.progress}"`);
     if (isDone(p.next)) {
       await page.locator('.driver-popover-next-btn').click();
@@ -278,12 +286,89 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
   }
 }
 
+/** API dữ liệu của từng màn (không gồm /auth): làm chậm để giả lập máy yếu / mạng LAN chậm. */
+const SCREEN_API: Record<string, RegExp> = {
+  '/dashboard': /\/api\/v1\/dashboard(\?|$)/,
+  '/settings': /\/api\/v1\/shop(\?|$)/,
+  '/menu': /\/api\/v1\/menu\//,
+  '/map': /\/api\/v1\/map(\?|$)/,
+  '/session': /\/api\/v1\/(map|sessions\/|menu\/)/,
+  '/pay': /\/api\/v1\/(map|sessions\/)/,
+  '/reports': /\/api\/v1\/reports(\?|$)/,
+  '/users': /\/api\/v1\/users(\?|$)/,
+};
+const slow = async (route: Route) => {
+  await new Promise((r) => setTimeout(r, 1500));
+  await route.continue().catch(() => undefined);
+};
+
+/** Bấm ❓ > "Chỉ màn này" rồi bấm Tiếp tới hết; trả về các bước kèm tổng "Bước x/y". */
+async function walkHere(page: Page, label: string, route: string): Promise<string[] | null> {
+  const help = page.locator('[data-tour="onb-help"]:visible').first();
+  if (!(await help.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false))) {
+    errors.push(`[${label}] không thấy nút ❓ trên ${route}`);
+    return null;
+  }
+  await help.click();
+  const only = page.locator('[data-onb-help="only-here"]');
+  if (await only.waitFor({ state: 'visible', timeout: 1000 }).then(() => true, () => false)) await only.click();
+  const seen: string[] = [];
+  for (let n = 0; n < 30; n++) {
+    const p = await readPop(page);
+    if (!p) break;
+    const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
+    seen.push(`${p.step}@${m?.[2] ?? '?'}`);
+    if (isDone(p.next)) {
+      await page.locator('.driver-popover-next-btn').click();
+      break;
+    }
+    await clickAndWaitChange(page, '.driver-popover-next-btn', p.step);
+  }
+  await page.waitForTimeout(300);
+  if (await page.locator('.driver-popover').isVisible()) {
+    errors.push(`[${label}] ❓ ${route}: hướng dẫn chưa đóng sau bước cuối (${seen.join(', ')})`);
+    await page.locator('.driver-popover-close-btn').click().catch(() => {});
+  }
+  return seen;
+}
+
+/** Máy chậm: bấm ❓ lúc màn còn đang tải phải ra đúng các bước và tổng như khi dữ liệu đã về. */
+async function runSlowScreens(page: Page, label: string, viewer: { role: string; permissions: string[] }, desktop: boolean) {
+  const tours = visibleTours(TOURS, viewer).filter((t) => stepsForDevice(t, desktop).some((s) => s.optional));
+  const routes = [...new Set(tours.map((t) => t.routes?.[0]).filter((r): r is string => !!r && !!SCREEN_API[r]))];
+  for (const route of routes) {
+    await page.goto(BASE + route);
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(800);
+    const fast = await walkHere(page, label, route);
+    await page.route(SCREEN_API[route]!, slow);
+    await page.goto(BASE + route);
+    const slowed = await walkHere(page, label, route);
+    await page.unroute(SCREEN_API[route]!, slow);
+    if (!fast || !slowed) continue;
+    if (fast.join(',') !== slowed.join(',')) errors.push(`[${label}] ❓ ${route} lúc đang tải: ${slowed.join(', ')} ≠ khi đã tải: ${fast.join(', ')}`);
+    else console.log(`  ${label} ❓ ${route} lúc đang tải (API chậm 1,5 s): ${slowed.length} bước, như khi đã tải`);
+  }
+}
+
+/** Ngày giờ hiện dạng Việt Nam dd/mm/yyyy theo giờ Việt Nam: phiên đang chơi (mở hôm nay) ghi "Mở lúc <hôm nay>". */
+async function checkDates(page: Page, label: string, viewer: { permissions: string[] }) {
+  if (!PLAYING || !viewer.permissions.includes('table.view')) return;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(Date.now()).map((x) => [x.type, x.value]));
+  const today = `${parts.day}/${parts.month}/${parts.year}`;
+  await page.goto(BASE + '/session');
+  await page.waitForURL(/\/session\/./, { timeout: 8000 }).catch(() => {});
+  const ok = await page.getByText(today).first().waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false);
+  if (!ok) errors.push(`[${label}] màn Phiên chơi không ghi ngày hôm nay dạng dd/mm/yyyy (${today})`);
+  else console.log(`  ${label} ngày giờ dạng dd/mm/yyyy theo giờ Việt Nam: ${today}`);
+}
+
 const browser = await launch();
 try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, 'main', me.id);
       const page = await ctx.newPage();
@@ -293,6 +378,8 @@ try {
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await runJourney(page, label, me, vp.desktop);
+      await runSlowScreens(page, label, me, vp.desktop);
+      if (vp.desktop) await checkDates(page, label, me);
       await ctx.close();
     }
   }

@@ -118,7 +118,9 @@ bida. Các app nhóm tính giờ dựng từ HOLO Bida (Karaoke, Gaming, Sport, 
    ```
 
    Trường của bước: `target`, `route`, `title`, `body`, `side`, `optional` (bước có điều kiện, thiếu không
-   báo lỗi), `device: 'desktop' | 'mobile'`, `advanceWhen`. Sửa nội dung lớn: tăng `version` của tour để người
+   báo lỗi), `device: 'desktop' | 'mobile'`, `advanceWhen`. Phần tử của bước `optional` phải có **ngay từ lúc vào
+   màn**, kể cả khi dữ liệu còn đang tải (bọc khung `data-tour` ra ngoài nhánh `<Loading />`; Phiên chơi / Thanh toán
+   dùng khung chờ `components/skeletons.tsx`): hướng dẫn dò các bước lúc vào màn, thiếu thì bỏ bước và bộ đếm lệch. Sửa nội dung lớn: tăng `version` của tour để người
    đã xem thấy nhãn "Có cập nhật".
 3. Thêm bản dịch tiếng Anh cho mọi câu vào `i18n.en.ts` (test báo câu thiếu).
 4. Muốn tour nằm trong hành trình: đặt `screen: 'Tên màn ngắn'` (hiện ở nút "Tiếp: Tên màn →"; thiếu thì dùng
@@ -156,7 +158,11 @@ Kịch bản e2e báo lỗi (thoát mã 1) nếu phần tử `data-tour` của m
 (trừ bước `optional`), nếu tour không hiện popover, hoặc còn lớp phủ sau bước cuối. Với hành trình, nó báo lỗi
 nếu thứ tự màn khác `journeySegments` theo quyền, số "Màn x/y" sai, bộ đếm bước vượt tổng, "Trước" ở đầu màn 2
 không về cuối màn 1, "Bỏ qua" không dừng, "Tiếp tục từ chỗ dừng" mở sai bước, hoặc ❓ > "Từ màn này đến hết" ở màn
-giữa không đi đúng tới hết. Kịch bản chỉ đọc, không ghi dữ liệu. Các bước Phiên chơi /
+giữa không đi đúng tới hết, hoặc tổng "Bước x/y" đổi giữa chừng trong một màn. Trình duyệt chạy tiếng Việt
+(`--lang=vi-VN`, locale `vi-VN`, giờ `Asia/Ho_Chi_Minh`); với dữ liệu có bàn đang chơi, nó kiểm ngày giờ hiện dạng
+dd/mm/yyyy theo giờ Việt Nam. **Máy chậm**: ở mỗi màn có bước `optional`, nó làm chậm API của màn 1,5 giây, bấm ❓
+ngay lúc màn đang tải rồi so các bước và tổng "Bước x/y" với khi dữ liệu đã về (`SCREEN_API` trong kịch bản; màn mới
+có bước `optional` thì thêm vào đó). Kịch bản chỉ đọc, không ghi dữ liệu. Các bước Phiên chơi /
 Thanh toán đều có điều kiện (quán trống vẫn đi qua được), nên chạy thêm một lượt trên dữ liệu mẫu (Cài đặt › Tạo dữ liệu
 mẫu) có sẵn bàn đang chơi với `BD_E2E_PLAYING=1`: khi đó các bước ấy phải hiện thật và lời nhắc "Chưa có bàn nào đang
 chơi" không được hiện.
