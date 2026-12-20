@@ -1,6 +1,6 @@
 {
   "name": "holo-bida",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "HOLO Bida - quản lý quán bida: tính giờ bàn theo khung giá, gọi đồ, thuê cơ, thanh toán, ca thu ngân; chạy trên máy hoặc trên VPS",
