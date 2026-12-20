@@ -25,4 +25,9 @@ describe('i18n', () => {
     }
     expect([...missing]).toEqual([]);
   });
+
+  it('bản dịch không còn chữ của khuôn dựng (quán tóc HOLO Salon, quán ăn HOLO Eat)', () => {
+    const other = /thợ|xoay tua|tóc|phiếu dịch vụ|hoa hồng|tiền công|quán ăn|barber|salon|haircut|rotation|commission|restaurant|kitchen display/i;
+    expect(Object.entries(EN).filter(([vi, en]) => other.test(vi) || other.test(en))).toEqual([]);
+  });
 });
