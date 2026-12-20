@@ -30,8 +30,8 @@ export default function Audit() {
   return (
     <div>
       <PageHeader title={t('Nhật ký thao tác')} />
-      <Card>
-        <div className="mb-3 flex flex-wrap gap-2">
+      <Card tour="audit-list">
+        <div data-tour="audit-filter" className="mb-3 flex flex-wrap gap-2">
           <Select value={action} onChange={(e) => setAction(e.target.value)} className="w-64">
             {ACTIONS.map((a) => <option key={a.id} value={a.id}>{t(a.label)}</option>)}
           </Select>

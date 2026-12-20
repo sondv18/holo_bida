@@ -23,6 +23,7 @@ export default function Serving() {
   return (
     <div>
       <PageHeader title={t('Ra đồ')} subtitle={q.data ? t('{n} món sẵn sàng mang ra', { n: q.data.reduce((s, x) => s + x.readyQty, 0) }) : ''} />
+      <div data-tour="serving-list">
       {!q.data ? (
         <Loading />
       ) : q.data.length === 0 ? (
@@ -47,6 +48,7 @@ export default function Serving() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -17,7 +17,7 @@ bida. Các app nhóm tính giờ dựng từ HOLO Bida (Karaoke, Gaming, Sport, 
 - **Lưu trên máy**: trạng thái (đã xem, sự kiện, checklist thu gọn/ẩn, công tắc, phiên bản đã thấy) lưu
   `localStorage`, khóa `holo.onb.v1:<appId>:<storeId>:<userId>`. Không lưu gì trên server.
 - **Lọc theo vai trò**: tour khai báo `perms` (giống quyền của menu) và/hoặc `roles`. Mỗi vai trò chỉ thấy
-  tour màn mình được dùng (quầy pha chế: Bắt đầu, Quầy pha chế). Checklist chỉ hiện cho người có
+  tour màn mình được dùng (quầy pha chế: Bắt đầu, Quầy pha chế, Ra đồ). Checklist chỉ hiện cho người có
   `settings.manage` (chủ quán). Màn Thiết lập lần đầu và Đăng nhập nằm ngoài Provider nên không bao giờ có tour.
 - **Tắt được**: Cài đặt > Hướng dẫn (hoặc trang Hướng dẫn) có công tắc, lưu theo tài khoản trên máy đó.
   Tắt hẳn khi build: `VITE_HOLO_ONBOARDING=off pnpm build` (trang Hướng dẫn vẫn còn phần chữ).
@@ -47,7 +47,7 @@ bida. Các app nhóm tính giờ dựng từ HOLO Bida (Karaoke, Gaming, Sport, 
 
 - **Hành trình liền mạch** (`JOURNEYS`, hiện có `journey-full` "Hướng dẫn đầy đủ"): chuỗi tour theo thứ tự
   nghiệp vụ quán bida — Tổng quan → Cài đặt quán → Bàn & bảng giá giờ → Thực đơn → Sơ đồ bàn → Phiên chơi (tính giờ,
-  gọi đồ) → Quầy pha chế → Thanh toán → Ca thu ngân → Báo cáo. Nhân viên không xem được Tổng quan nên bắt đầu bằng
+  gọi đồ) → Quầy pha chế → Ra đồ → Thanh toán → Hóa đơn → Ca thu ngân → Báo cáo. Nhân viên không xem được Tổng quan nên bắt đầu bằng
   tour "Bắt đầu" riêng (`welcome-staff` ở Sơ đồ bàn cho thu ngân / phục vụ, `welcome-bar` ở Quầy cho quầy pha chế). Mỗi tour là một
   "màn"; tour vẫn chạy lẻ được.
   - Bước cuối của mỗi màn có nút **"Tiếp: <màn kế> →"** (chuyển màn, chờ vẽ xong rồi chạy tiếp); **"Trước"** ở bước
@@ -59,11 +59,13 @@ bida. Các app nhóm tính giờ dựng từ HOLO Bida (Karaoke, Gaming, Sport, 
 
     | Vai trò | Các màn |
     | --- | --- |
-    | Chủ quán | Tổng quan → Cài đặt quán → Bàn & bảng giá → Thực đơn → Sơ đồ bàn → Phiên chơi → Quầy pha chế → Thanh toán → Ca thu ngân → Báo cáo |
-    | Quản lý | Tổng quan → Bàn & bảng giá → Thực đơn → Sơ đồ bàn → Phiên chơi → Quầy pha chế → Thanh toán → Ca thu ngân → Báo cáo |
-    | Thu ngân | Bắt đầu → Sơ đồ bàn → Phiên chơi → Thanh toán → Ca thu ngân |
-    | Phục vụ | Bắt đầu → Sơ đồ bàn → Phiên chơi |
-    | Quầy pha chế | Bắt đầu → Quầy pha chế |
+    | Chủ quán | Tổng quan → Cài đặt quán → Bàn & bảng giá → Thực đơn → Sơ đồ bàn → Phiên chơi → Quầy pha chế → Ra đồ → Thanh toán → Hóa đơn → Ca thu ngân → Báo cáo |
+    | Quản lý | Tổng quan → Bàn & bảng giá → Thực đơn → Sơ đồ bàn → Phiên chơi → Quầy pha chế → Ra đồ → Thanh toán → Hóa đơn → Ca thu ngân → Báo cáo |
+    | Thu ngân | Bắt đầu → Sơ đồ bàn → Phiên chơi → Ra đồ → Thanh toán → Hóa đơn → Ca thu ngân |
+    | Phục vụ | Bắt đầu → Sơ đồ bàn → Phiên chơi → Ra đồ |
+    | Quầy pha chế | Bắt đầu → Quầy pha chế → Ra đồ |
+
+    Ngoài hành trình còn tour lẻ cho Hội viên, Nhân viên, Nhật ký thao tác (nút ❓ ở màn đó hoặc trang Hướng dẫn).
 
     Màn lỗi hoặc thiếu hết phần tử
     được bỏ qua, hành trình đi tiếp màn kế, không dừng.
@@ -102,15 +104,15 @@ bida. Các app nhóm tính giờ dựng từ HOLO Bida (Karaoke, Gaming, Sport, 
 2. Thêm `TourDef` vào `tours/index.ts`:
 
    ```ts
-   const members: TourDef = {
-     id: 'members',
-     title: 'Hội viên',
-     summary: 'Thẻ hội viên, ưu đãi tiền giờ và tiền đồ.',
-     routes: ['/members'],            // nút ❓ ở màn này chạy tour
-     perms: ['member.manage'],        // ai được thấy (theo packages/shared/src/roles.ts)
+   const backup: TourDef = {
+     id: 'backup',
+     title: 'Sao lưu',
+     summary: 'Sao lưu và khôi phục dữ liệu.',
+     routes: ['/settings'],           // nút ❓ ở màn này chạy tour
+     perms: ['backup.manage'],        // ai được thấy (theo packages/shared/src/roles.ts)
      steps: [
-       { target: 'members-add', route: '/members', title: 'Thêm hội viên', body: '...', side: 'bottom' },
-       { target: 'members-list', optional: true, title: '...', body: '...' },
+       { target: 'backup-now', route: '/settings', title: 'Sao lưu ngay', body: '...', side: 'bottom' },
+       { target: 'backup-list', optional: true, title: '...', body: '...' },
      ],
    };
    ```
@@ -127,7 +129,7 @@ bida. Các app nhóm tính giờ dựng từ HOLO Bida (Karaoke, Gaming, Sport, 
      id: 'journey-full',
      title: 'Hướng dẫn đầy đủ',
      summary: '...',
-     tourIds: ['welcome', 'welcome-staff', 'welcome-bar', 'shop', 'venue', 'menu', 'map', 'session', 'kitchen', 'payment', 'shifts', 'reports'],
+     tourIds: ['welcome', 'welcome-staff', 'welcome-bar', 'shop', 'venue', 'menu', 'map', 'session', 'kitchen', 'serving', 'payment', 'invoices', 'shifts', 'reports'],
      autoStartRoles: ['owner'],
    };
    ```
@@ -184,6 +186,5 @@ thứ tự hành trình) và `scripts/tour-e2e.ts` (sửa khóa localStorage `ho
 ## Giới hạn hiện tại
 
 - Trạng thái lưu theo máy: đổi máy/trình duyệt thì hành trình hiện lại và mất chỗ dừng (chấp nhận được, không sửa server).
-- Chưa có tour cho Ra đồ, Hóa đơn, Hội viên, Nhân viên, Nhật ký (ngoài hành trình chính); nút ❓ ở các màn đó mở trang Hướng dẫn.
-- Phiên chơi / Thanh toán chỉ chỉ được khi quán có bàn đang chơi; quán trống thì hai màn này chỉ hiện lời nhắc mở bàn.
+- Tour Phiên chơi / Thanh toán chỉ chỉ vào màn thật khi quán có bàn đang chơi; quán trống thì hai màn này chỉ hiện lời nhắc mở bàn.
 - Hướng dẫn dạng chữ chỉ có tiếng Việt.

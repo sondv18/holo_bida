@@ -29,8 +29,8 @@ export default function Members() {
   });
   return (
     <div>
-      <PageHeader title={t('Hội viên')} actions={can('member.manage') && <Button onClick={() => setF(empty())}><Plus size={16} /> {t('Thêm hội viên')}</Button>} />
-      <Card>
+      <PageHeader title={t('Hội viên')} actions={can('member.manage') && <Button data-tour="members-add" onClick={() => setF(empty())}><Plus size={16} /> {t('Thêm hội viên')}</Button>} />
+      <Card tour="members-list">
         <Input placeholder={t('Tìm tên, số điện thoại, mã…')} value={q} onChange={(e) => setQ(e.target.value)} className="mb-3 max-w-sm" />
         {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Chưa có hội viên')} /> : (
           <table className="w-full text-sm">

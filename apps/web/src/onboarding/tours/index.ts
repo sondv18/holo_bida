@@ -423,7 +423,119 @@ const reports: TourDef = {
   ],
 };
 
-export const TOURS: TourDef[] = [welcome, welcomeStaff, welcomeBar, shop, venue, menu, tables, session, kitchen, payment, shifts, reports];
+const serving: TourDef = {
+  id: 'serving',
+  title: 'Ra đồ',
+  screen: 'Ra đồ',
+  summary: 'Món quầy đã làm xong, chờ mang ra bàn.',
+  routes: ['/serving'],
+  perms: ['serve.confirm'],
+  steps: [
+    {
+      target: 'serving-list',
+      route: '/serving',
+      title: 'Món chờ mang ra',
+      body: 'Quầy làm xong món nào thì món đó hiện ở đây, kèm tên bàn, số lượng, lựa chọn và ghi chú. Mang ra bàn rồi bấm "Đã mang ra". Danh sách tự cập nhật.',
+      side: 'bottom',
+    },
+  ],
+};
+
+const invoices: TourDef = {
+  id: 'invoices',
+  title: 'Hóa đơn',
+  screen: 'Hóa đơn',
+  summary: 'Tìm hóa đơn, xem lại, lập chứng từ điều chỉnh có lý do.',
+  routes: ['/invoices'],
+  perms: ['payment.process'],
+  steps: [
+    {
+      target: 'invoices-filter',
+      route: '/invoices',
+      title: 'Tìm hóa đơn',
+      body: 'Tìm theo mã, bàn hoặc hội viên; lọc theo khoảng ngày và loại (bán / điều chỉnh).',
+      side: 'bottom',
+    },
+    {
+      target: 'invoices-list',
+      title: 'Xem và điều chỉnh',
+      body: 'Bấm "Xem" để xem lại hoặc in hóa đơn. Hóa đơn đã chốt không sửa được: người có quyền bấm "Điều chỉnh" để lập chứng từ liên kết (số âm là hoàn tiền, số dương là thu thêm), bắt buộc ghi lý do.',
+      side: 'top',
+    },
+  ],
+};
+
+const members: TourDef = {
+  id: 'members',
+  title: 'Hội viên',
+  summary: 'Thẻ hội viên với ưu đãi % tiền giờ và % tiền đồ.',
+  routes: ['/members'],
+  perms: ['member.manage'],
+  steps: [
+    {
+      target: 'members-add',
+      route: '/members',
+      title: 'Thêm hội viên',
+      body: 'Nhập tên, số điện thoại, mã thẻ và mức giảm tiền giờ, tiền đồ (%). Hội viên ngừng thì bỏ "Đang hoạt động" thay vì xóa.',
+      side: 'bottom',
+    },
+    {
+      target: 'members-list',
+      title: 'Danh sách hội viên',
+      body: 'Tìm theo tên, số điện thoại, mã. Gắn hội viên vào phiên chơi (lúc mở bàn hoặc ở màn Phiên chơi) thì ưu đãi tự trừ khi thanh toán.',
+      side: 'top',
+    },
+  ],
+};
+
+const users: TourDef = {
+  id: 'users',
+  title: 'Nhân viên',
+  summary: 'Tài khoản nhân viên và vai trò.',
+  routes: ['/users'],
+  perms: ['users.manage'],
+  steps: [
+    {
+      target: 'users-add',
+      route: '/users',
+      title: 'Thêm tài khoản',
+      body: 'Mỗi nhân viên một tài khoản riêng. Vai trò quyết định màn được dùng: quản lý, thu ngân, phục vụ, quầy pha chế.',
+      side: 'bottom',
+    },
+    {
+      target: 'users-list',
+      optional: true,
+      title: 'Sửa, khóa tài khoản',
+      body: 'Bấm "Sửa" để đổi vai trò, đặt lại mật khẩu. Nhân viên nghỉ thì bỏ "Đang hoạt động" để khóa, lịch sử thao tác vẫn giữ.',
+      side: 'top',
+    },
+  ],
+};
+
+const audit: TourDef = {
+  id: 'audit',
+  title: 'Nhật ký thao tác',
+  summary: 'Ai làm gì, lúc nào: chỉnh giờ, đổi bàn, hủy món, thanh toán, điều chỉnh hóa đơn, đổi bảng giá...',
+  routes: ['/audit'],
+  perms: ['audit.view'],
+  steps: [
+    {
+      target: 'audit-filter',
+      route: '/audit',
+      title: 'Lọc thao tác',
+      body: 'Chọn loại thao tác, gõ từ khóa hoặc tên người làm, chọn khoảng ngày.',
+      side: 'bottom',
+    },
+    {
+      target: 'audit-list',
+      title: 'Danh sách thao tác',
+      body: 'Mỗi dòng: thời điểm, người làm, thao tác và chi tiết. Dùng để đối chiếu khi có chênh lệch tiền hoặc giờ.',
+      side: 'top',
+    },
+  ],
+};
+
+export const TOURS: TourDef[] = [welcome, welcomeStaff, welcomeBar, shop, venue, menu, tables, session, kitchen, serving, payment, invoices, shifts, reports, members, users, audit];
 
 /**
  * Hành trình đầy đủ theo thứ tự nghiệp vụ quán bida: cài đặt quán → bàn & bảng giá giờ → thực đơn / đồ cho thuê
@@ -433,8 +545,8 @@ export const TOURS: TourDef[] = [welcome, welcomeStaff, welcomeBar, shop, venue,
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
-  summary: 'Đi lần lượt qua các màn chính, từ cài đặt quán, bàn và bảng giá giờ, thực đơn tới mở bàn tính giờ, gọi đồ, thanh toán và báo cáo.',
-  tourIds: ['welcome', 'welcome-staff', 'welcome-bar', 'shop', 'venue', 'menu', 'map', 'session', 'kitchen', 'payment', 'shifts', 'reports'],
+  summary: 'Đi lần lượt qua các màn chính, từ cài đặt quán, bàn và bảng giá giờ, thực đơn tới mở bàn tính giờ, gọi đồ, ra đồ, thanh toán, hóa đơn và báo cáo.',
+  tourIds: ['welcome', 'welcome-staff', 'welcome-bar', 'shop', 'venue', 'menu', 'map', 'session', 'kitchen', 'serving', 'payment', 'invoices', 'shifts', 'reports'],
   autoStartRoles: ['owner'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];
