@@ -527,4 +527,7 @@ export const EN: Record<string, string> = {
   'Phiên chơi': 'Session',
   'Chưa có bàn nào đang chơi': 'No table is in play',
   'Mở bàn ở Sơ đồ bàn: bấm vào bàn trống, chọn số khách rồi bắt đầu tính giờ.': 'Open a table on the Table map: click a free table, choose the number of guests and start the clock.',
+
+  // Bổ sung
+  'Phút': 'Minute',
 };

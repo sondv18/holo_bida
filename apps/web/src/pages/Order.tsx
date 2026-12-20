@@ -24,7 +24,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtDateTime, fmtVnd } from '../lib/format.ts';
 import { liveFigures, useTick } from '../lib/clock.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Badge, Button, Card, Empty, Field, Input, Modal, PageHeader, Select } from '../components/ui.tsx';
+import { Badge, Button, Card, Empty, Field, Input, Modal, PageHeader, Select, LocalDateTimeInput } from '../components/ui.tsx';
 import { SessionSkeleton } from '../components/skeletons.tsx';
 
 const ST: Record<OrderItemStatus, { label: string; color: string }> = {
@@ -326,7 +326,7 @@ function PauseModal({ s, onClose, onOk, busy }: { s: SessionDto; onClose: () => 
   );
 }
 
-/** datetime-local ↔ ms (giờ của máy đang dùng). */
+/** "YYYY-MM-DDTHH:MM" (ô ngày + giờ 24h) ↔ ms (giờ của máy đang dùng). */
 const toLocalInput = (ms: number) => {
   const d = new Date(ms);
   const p = (n: number) => String(n).padStart(2, '0');
@@ -361,7 +361,7 @@ function AdjustModal({ s, onClose, onOk, busy }: { s: SessionDto; onClose: () =>
             <option value="end" disabled={!seg?.endedAt}>{t('Giờ kết thúc')}</option>
           </Select>
         </Field>
-        <Field label={t('Giờ mới')}><Input type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} /></Field>
+        <Field label={t('Giờ mới')}><LocalDateTimeInput value={value} onChange={setValue} /></Field>
         <Field label={t('Lý do (bắt buộc)')}><Input value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
       </div>
     </Modal>
