@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Bida")]
 [assembly: AssemblyProduct("HOLO Bida")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly quan bida - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Bida contributors - GPL-3.0-or-later")]
 
 namespace BidaHoloAI
