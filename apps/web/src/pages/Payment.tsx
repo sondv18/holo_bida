@@ -11,7 +11,8 @@ import { useStableKey } from '../lib/live.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtDateTime, fmtVnd } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Badge, Button, Card, Field, Input, Loading, PageHeader, Select } from '../components/ui.tsx';
+import { Badge, Button, Card, Field, Input, PageHeader, Select } from '../components/ui.tsx';
+import { PaySkeleton } from '../components/skeletons.tsx';
 
 type Pay = { method: PayMethod; amount: number; payer: string };
 
@@ -61,7 +62,7 @@ export default function Payment() {
   const split = (n: number) => setPays(splitEven(due, n).map((amount, i) => ({ method: 'cash', amount, payer: n > 1 ? t('Người {n}', { n: i + 1 }) : '' })));
 
   if (done) return <InvoiceView inv={done} onBack={() => nav('/map')} />;
-  if (!q.data) return <Loading />;
+  if (!q.data) return <PaySkeleton />;
   const b = q.data;
 
   return (

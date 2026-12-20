@@ -24,7 +24,8 @@ import { t } from '../lib/i18n.ts';
 import { fmtDateTime, fmtVnd } from '../lib/format.ts';
 import { liveFigures, useTick } from '../lib/clock.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select } from '../components/ui.tsx';
+import { Badge, Button, Card, Empty, Field, Input, Modal, PageHeader, Select } from '../components/ui.tsx';
+import { SessionSkeleton } from '../components/skeletons.tsx';
 
 const ST: Record<OrderItemStatus, { label: string; color: string }> = {
   queued: { label: 'Chờ quầy', color: 'slate' },
@@ -130,7 +131,7 @@ export default function SessionPage() {
     });
   };
 
-  if (!order.data || !cats.data || !items.data) return <Loading />;
+  if (!order.data || !cats.data || !items.data) return <SessionSkeleton />;
   const o = order.data;
   const draftTotal = draft.reduce((n, d) => n + (d.item.price + d.options.reduce((x, op) => x + op.priceDelta, 0)) * d.qty, 0);
   const closed = o.status === 'closed';

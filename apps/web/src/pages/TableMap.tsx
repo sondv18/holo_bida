@@ -56,8 +56,12 @@ export default function TableMap() {
         subtitle={<span data-tour="map-legend" className="inline-block"><Legend /></span>}
         actions={q.data && <span className="text-sm text-slate-600">{t('{a} đang chơi · {b} trống', { a: count('playing') + count('paused'), b: count('free') })}</span>}
       />
+      {/* Khung data-tour luôn có, kể cả lúc đang tải: hướng dẫn dò bước lúc vào màn, không bỏ nhầm bước */}
+      <div data-tour="map-tables" className="space-y-5">
       {!q.data ? (
-        <Loading />
+        <div data-tour="map-areas">
+          <Loading />
+        </div>
       ) : q.data.areas.length === 0 ? (
         <Empty title={t('Chưa có khu vực/bàn')}>{t('Vào Bàn & bảng giá để khai báo, hoặc tạo dữ liệu mẫu ở Cài đặt.')}</Empty>
       ) : (
@@ -127,6 +131,7 @@ export default function TableMap() {
             ))}
         </>
       )}
+      </div>
       {opening && <OpenModal table={opening} onClose={() => setOpening(null)} onOpened={(id) => nav(`/session/${id}`)} />}
     </div>
   );

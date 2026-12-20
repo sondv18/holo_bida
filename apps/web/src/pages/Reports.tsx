@@ -44,7 +44,13 @@ export default function Reports() {
           </div>
         }
       />
-      {!r ? <Loading /> : (
+      {/* Khung data-tour luôn có, kể cả lúc đang tải: hướng dẫn dò bước lúc vào màn, không bỏ nhầm bước */}
+      {!r ? (
+        <>
+          <div data-tour="reports-stats"><Loading /></div>
+          <Card tour="reports-util" title={t('Công suất bàn')}><Loading /></Card>
+        </>
+      ) : (
         <>
           <div data-tour="reports-stats" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t('Tổng thu')} value={fmtVnd(r.revenue.total)} sub={t('{n} hóa đơn', { n: r.revenue.invoices })} />

@@ -17,18 +17,25 @@ export default function Dashboard() {
   const maxHour = Math.max(1, ...(d?.byHour.map((h) => h.revenue) ?? [1]));
   return (
     <div className="space-y-4">
-      <PageHeader title={shop.data?.name ?? 'HOLO Bida'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      <div data-tour="dash-head">
+        <PageHeader title={shop.data?.name ?? 'HOLO Bida'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      </div>
       <OnboardingChecklist />
-      {!d ? (
-        <Loading />
-      ) : (
-        <>
-          <div data-tour="dash-stats" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Khung data-tour luôn có, kể cả lúc đang tải: hướng dẫn dò bước lúc vào màn, không bỏ nhầm bước */}
+      <div data-tour="dash-stats">
+        {!d ? (
+          <Loading />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t('Doanh thu hôm nay')} value={fmtVnd(d.revenueToday)} tone="text-emerald-600" sub={`${t('Giờ')} ${fmtVnd(d.timeRevenueToday)} · ${t('Đồ')} ${fmtVnd(d.itemRevenueToday)}`} />
             <Stat label={t('Bàn đang chơi')} value={`${fmtNum(d.tablesPlaying)} / ${fmtNum(d.tablesTotal)}`} />
             <Stat label={t('Lượt chơi · giờ chơi')} value={fmtNum(d.sessionsToday)} sub={fmtDuration(d.playMsToday, false)} />
             <Stat label={t('Món chờ quầy')} value={fmtNum(d.pendingBar)} tone="text-amber-600" />
           </div>
+        )}
+      </div>
+      {d && (
+        <>
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <Card title={t('Doanh thu theo giờ')}>
               {d.byHour.length === 0 ? (

@@ -22,7 +22,11 @@ const welcome: TourDef = {
   perms: ['report.view'],
   steps: [
     {
+      // Neo vào tiêu đề màn Tổng quan (trang tải lười): hướng dẫn chờ màn vẽ xong rồi mới dò các bước có điều kiện,
+      // bấm ❓ ngay khi vừa mở trang không bỏ nhầm bước "Tình hình trong ngày"
+      target: 'dash-head',
       route: '/dashboard',
+      side: 'bottom',
       title: 'Chào mừng đến HOLO Bida',
       body: 'Hướng dẫn sẽ đi lần lượt qua các màn chính của quán: cài đặt, bàn và bảng giá giờ, thực đơn, mở bàn tính giờ, thanh toán, ca thu ngân và báo cáo. Bấm "Tiếp" để xem, "Bỏ qua" để dừng; mở lại và tiếp tục bất cứ lúc nào ở mục Hướng dẫn.',
     },
@@ -244,7 +248,8 @@ const tables: TourDef = {
       side: 'bottom',
     },
     {
-      target: ['map-free', 'map-busy', 'map-table'],
+      // 'map-tables': khung sơ đồ (có từ lúc đang tải) khi chưa có bàn nào
+      target: ['map-free', 'map-busy', 'map-table', 'map-tables'],
       optional: true,
       title: 'Mở bàn',
       body: 'Bấm bàn trống: chọn số khách, hội viên (nếu có) rồi bắt đầu tính giờ. Bấm bàn đang chơi để gọi đồ, đổi bàn, thanh toán. Hai máy cùng mở một bàn: phần mềm chỉ nhận một.',
