@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { BarChart3, BellRing, BookMarked, BookOpen, CircleDot, Coffee, ExternalLink, FileText, Grid2x2, History, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, Menu, Settings, UserCog, Users, Wallet, WifiOff, X } from 'lucide-react';
+import { BarChart3, BellRing, BookMarked, BookOpen, ChevronDown, CircleDot, Coffee, ExternalLink, FileText, Grid2x2, History, LayoutDashboard, LayoutGrid, LifeBuoy, LogOut, Menu, Settings, UserCog, Users, Wallet, WifiOff, X } from 'lucide-react';
 import type { Permission } from '@bida/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
@@ -22,23 +22,33 @@ export function Layout({ children }: { children: ReactNode }) {
   const online = useApp((s) => s.online);
 
   // Menu theo quyền của vai trò (docs/02-dac-ta.md mục Phân quyền)
-  const all: { to: string; label: string; icon: ReactNode; end?: boolean; need?: Permission }[] = [
+  const all: { to: string; label: string; icon: ReactNode; end?: boolean; need?: Permission; group?: string }[] = [
     { to: '/map', label: t('Sơ đồ bàn'), icon: <LayoutGrid size={18} />, need: 'table.view' },
-    { to: '/kitchen', label: t('Quầy pha chế'), icon: <Coffee size={18} />, need: 'bar.view' },
-    { to: '/serving', label: t('Ra đồ'), icon: <BellRing size={18} />, need: 'serve.confirm' },
-    { to: '/shifts', label: t('Ca thu ngân'), icon: <Wallet size={18} />, need: 'shift.own' },
-    { to: '/invoices', label: t('Hóa đơn'), icon: <FileText size={18} />, need: 'payment.process' },
-    { to: '/members', label: t('Hội viên'), icon: <Users size={18} />, need: 'member.manage' },
-    { to: '/menu', label: t('Thực đơn'), icon: <BookOpen size={18} />, need: 'menu.manage' },
-    { to: '/venue', label: t('Bàn & bảng giá'), icon: <Grid2x2 size={18} />, need: 'venue.manage' },
-    { to: '/dashboard', label: t('Tổng quan'), icon: <LayoutDashboard size={18} />, need: 'report.view' },
-    { to: '/reports', label: t('Báo cáo'), icon: <BarChart3 size={18} />, need: 'report.view' },
-    { to: '/audit', label: t('Nhật ký'), icon: <History size={18} />, need: 'audit.view' },
-    { to: '/users', label: t('Nhân viên'), icon: <UserCog size={18} />, need: 'users.manage' },
-    { to: '/settings', label: t('Cài đặt'), icon: <Settings size={18} /> },
-    { to: '/guide', label: t('Hướng dẫn'), icon: <BookMarked size={18} /> },
+    { to: '/kitchen', label: t('Quầy pha chế'), icon: <Coffee size={18} />, need: 'bar.view', group: t('Vận hành') },
+    { to: '/serving', label: t('Ra đồ'), icon: <BellRing size={18} />, need: 'serve.confirm', group: t('Vận hành') },
+    { to: '/shifts', label: t('Ca thu ngân'), icon: <Wallet size={18} />, need: 'shift.own', group: t('Thu ngân') },
+    { to: '/invoices', label: t('Hóa đơn'), icon: <FileText size={18} />, need: 'payment.process', group: t('Thu ngân') },
+    { to: '/members', label: t('Hội viên'), icon: <Users size={18} />, need: 'member.manage', group: t('Thu ngân') },
+    { to: '/menu', label: t('Thực đơn'), icon: <BookOpen size={18} />, need: 'menu.manage', group: t('Quản trị') },
+    { to: '/venue', label: t('Bàn & bảng giá'), icon: <Grid2x2 size={18} />, need: 'venue.manage', group: t('Quản trị') },
+    { to: '/dashboard', label: t('Tổng quan'), icon: <LayoutDashboard size={18} />, need: 'report.view', group: t('Báo cáo') },
+    { to: '/reports', label: t('Báo cáo'), icon: <BarChart3 size={18} />, need: 'report.view', group: t('Báo cáo') },
+    { to: '/audit', label: t('Nhật ký'), icon: <History size={18} />, need: 'audit.view', group: t('Báo cáo') },
+    { to: '/users', label: t('Nhân viên'), icon: <UserCog size={18} />, need: 'users.manage', group: t('Quản trị') },
+    { to: '/settings', label: t('Cài đặt'), icon: <Settings size={18} />, group: t('Quản trị') },
+    { to: '/guide', label: t('Hướng dẫn'), icon: <BookMarked size={18} />, group: t('Quản trị') },
   ];
   const items = all.filter((i) => !i.need || can(i.need));
+  // Menu ngang: mục không có nhóm đứng riêng, các mục cùng nhóm (kể cả không liền nhau) gom vào một nút thả xuống để vừa một hàng ở 1024px
+  const topEntries: { label?: string; items: typeof items }[] = [];
+  for (const it of items) {
+    const same = it.group ? topEntries.find((e) => e.label === it.group) : undefined;
+    if (same) same.items.push(it);
+    else topEntries.push({ label: it.group, items: [it] });
+  }
+  // Xếp nhóm theo mục cuối của nhóm: nhóm Quản trị (có Cài đặt, Hướng dẫn ở cuối menu) luôn đứng sau cùng
+  topEntries.sort((x, y) => items.indexOf(x.items[x.items.length - 1]!) - items.indexOf(y.items[y.items.length - 1]!));
+  const isActive = (to: string) => loc.pathname === to || loc.pathname.startsWith(to + '/');
 
   const logout = async () => {
     await api.post('/auth/logout').catch(() => undefined);
@@ -97,34 +107,70 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
           <CircleDot size={18} />
         </div>
-        <span className="font-bold">HOLO Bida</span>
+        <span className="hidden font-bold xl:inline">HOLO Bida</span>
       </Link>
-      <nav data-tour="nav-main" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-2">
-        {items.map((it) => (
-          <NavLink
-            key={it.to}
-            to={it.to}
-            end={it.end}
-            className={({ isActive }) =>
-              cx('flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium', isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white')
-            }
-          >
-            {it.icon}
-            {it.label}
-          </NavLink>
-        ))}
+      <nav data-tour="nav-main" className="flex min-w-0 flex-1 items-center gap-1 py-2">
+        {topEntries.map((e) =>
+          e.label ? (
+            <TopMenu key={e.label} label={e.label} active={e.items.some((i) => isActive(i.to))}>
+              {(close) =>
+                e.items.map((it) => (
+                  <NavLink
+                    key={it.to}
+                    to={it.to}
+                    end={it.end}
+                    role="menuitem"
+                    onClick={close}
+                    className={({ isActive: a }) => cx('flex items-center gap-3 px-3 py-2', a ? 'bg-brand-50 font-semibold text-brand-700' : 'hover:bg-slate-100')}
+                  >
+                    <span className="text-slate-500">{it.icon}</span>
+                    {it.label}
+                  </NavLink>
+                ))
+              }
+            </TopMenu>
+          ) : (
+            e.items.map((it) => (
+              <NavLink
+                key={it.to}
+                to={it.to}
+                end={it.end}
+                className={({ isActive: a }) =>
+                  cx('flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium', a ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white')
+                }
+              >
+                {it.icon}
+                {it.label}
+              </NavLink>
+            ))
+          ),
+        )}
       </nav>
       <div className="flex shrink-0 items-center gap-3 text-sm">
         <OpenInBrowser />
         <SupportLink />
         <LangSwitch dark />
-        <div className="text-right leading-tight">
-          <div className="max-w-40 truncate font-semibold">{me.fullName}</div>
-          <div className="max-w-40 truncate text-[11px] text-white/60">@{me.username}</div>
-        </div>
-        <button className="flex items-center gap-1 rounded-md px-2 py-1.5 text-xs text-white/80 hover:bg-white/10 hover:text-white" onClick={logout} title={t('Đăng xuất')}>
-          <LogOut size={16} />
-        </button>
+        <TopMenu
+          align="right"
+          label={
+            <span className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-xs font-bold">{me.fullName.trim().charAt(0).toUpperCase()}</span>
+              <span className="hidden max-w-32 truncate xl:inline">{me.fullName}</span>
+            </span>
+          }
+        >
+          {() => (
+            <>
+              <div className="border-b border-slate-100 px-3 py-2">
+                <div className="font-semibold">{me.fullName}</div>
+                <div className="text-xs text-slate-500">@{me.username}</div>
+              </div>
+              <button role="menuitem" onClick={logout} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-100">
+                <LogOut size={16} /> {t('Đăng xuất')}
+              </button>
+            </>
+          )}
+        </TopMenu>
       </div>
     </header>
   );
@@ -178,6 +224,51 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </main>
       </div>
+    </div>
+  );
+}
+
+/** Nút thả xuống trên thanh menu ngang (nền menu đậm). Đóng khi bấm ra ngoài, Esc hoặc đổi trang. */
+function TopMenu({ label, active, align = 'left', children }: { label: ReactNode; active?: boolean; align?: 'left' | 'right'; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const loc = useLocation();
+  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={cx('flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium', active ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white')}
+      >
+        {label}
+        <ChevronDown size={14} className={cx('transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className={cx('absolute top-full z-50 mt-1 min-w-56 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg', align === 'right' ? 'right-0' : 'left-0')}
+        >
+          {children(() => setOpen(false))}
+        </div>
+      )}
     </div>
   );
 }

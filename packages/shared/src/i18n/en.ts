@@ -111,6 +111,7 @@ export const EN: Record<string, string> = {
   'Chủ quán': 'Owner',
   'Quản lý': 'Manager',
   'Thu ngân': 'Cashier',
+  'Quản trị': 'Administration',
   'Nhập tên quán': 'Enter the shop name',
   'Không khóa được tài khoản chủ quán': 'The owner account can\'t be disabled',
 
