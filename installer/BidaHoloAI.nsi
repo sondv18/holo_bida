@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Bida - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.6 /DSRCDIR=..\release\BidaHoloAI /DOUTFILE=..\release\BidaHoloAI-0.1.6-Setup.exe BidaHoloAI.nsi
+; Build: makensis /DVERSION=0.1.7 /DSRCDIR=..\release\BidaHoloAI /DOUTFILE=..\release\BidaHoloAI-0.1.7-Setup.exe BidaHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
